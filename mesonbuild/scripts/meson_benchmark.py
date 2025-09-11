@@ -45,7 +45,7 @@ def print_json_log(jsonlogfile, rawruns, test_name, i):
             runobj['stderr'] = r.stde
         runs.append(runobj)
     jsonobj['runs'] = runs
-    jsonlogfile.write(json.dumps(jsonobj) + '\n')
+    jsonlogfile.write('\n' + json.dumps(jsonobj))
     jsonlogfile.flush()
 
 def run_benchmarks(options, datafile):
