@@ -86,9 +86,6 @@ class PackageDefinition:
         return 'patch_url' in self.values
 
 class Resolver:
-    def __init__(self, subdir_root):
-        self.subdir_root = subdir_root
-        self.cachedir = os.path.join(self.subdir_root, 'packagecache')
 
     def resolve(self, packagename):
         fname = os.path.join(self.subdir_root, packagename + '.wrap')
@@ -113,6 +110,12 @@ class Resolver:
             raise RuntimeError('Unreachable code.')
         return p.get('directory')
 
+    def get_hash(self, data):
+        h = hashlib.sha256()
+        h.update(data)
+        hashvalue = h.hexdigest()
+        return hashvalue
+
     def get_git(self, p):
         checkoutdir = os.path.join(self.subdir_root, p.get('directory'))
         revno = p.get('revision')
@@ -133,27 +136,6 @@ class Resolver:
                                    p.get('directory')], cwd=self.subdir_root)
             if revno.lower() != 'head':
                 subprocess.check_call(['git', 'checkout', revno],
-                                      cwd=checkoutdir)
-    def get_hg(self, p):
-        checkoutdir = os.path.join(self.subdir_root, p.get('directory'))
-        revno = p.get('revision')
-        is_there = os.path.isdir(checkoutdir)
-        if is_there:
-            if revno.lower() == 'tip':
-                # Failure to do pull is not a fatal error,
-                # because otherwise you can't develop without
-                # a working net connection.
-                subprocess.call(['hg', 'pull'], cwd=checkoutdir)
-            else:
-                if subprocess.call(['hg', 'checkout', revno], cwd=checkoutdir) != 0:
-                    subprocess.check_call(['hg', 'pull'], cwd=checkoutdir)
-                    subprocess.check_call(['hg', 'checkout', revno],
-                                          cwd=checkoutdir)
-        else:
-            subprocess.check_call(['hg', 'clone', p.get('url'),
-                                   p.get('directory')], cwd=self.subdir_root)
-            if revno.lower() != 'tip':
-                subprocess.check_call(['hg', 'checkout', revno],
                                       cwd=checkoutdir)
 
     def get_data(self, url):
@@ -190,11 +172,32 @@ class Resolver:
             print('')
         return b''.join(blocks)
 
-    def get_hash(self, data):
-        h = hashlib.sha256()
-        h.update(data)
-        hashvalue = h.hexdigest()
-        return hashvalue
+    def extract_package(self, package):
+        if sys.version_info < (3, 5):
+            try:
+                import lzma
+                del lzma
+                try:
+                    shutil.register_unpack_format('xztar', ['.tar.xz', '.txz'], shutil._unpack_tarfile, [], "xz'ed tar-file")
+                except shutil.RegistryError:
+                    pass
+            except ImportError:
+                pass
+        target_dir = os.path.join(self.subdir_root, package.get('directory'))
+        if os.path.isdir(target_dir):
+            return
+        extract_dir = self.subdir_root
+        # Some upstreams ship packages that do not have a leading directory.
+        # Create one for them.
+        try:
+            package.get('lead_directory_missing')
+            os.mkdir(target_dir)
+            extract_dir = target_dir
+        except KeyError:
+            pass
+        shutil.unpack_archive(os.path.join(self.cachedir, package.get('source_filename')), extract_dir)
+        if package.has_patch():
+            shutil.unpack_archive(os.path.join(self.cachedir, package.get('patch_filename')), self.subdir_root)
 
     def download(self, p, packagename):
         ofname = os.path.join(self.cachedir, p.get('source_filename'))
@@ -223,30 +226,27 @@ class Resolver:
                 f.write(pdata)
         else:
             mlog.log('Package does not require patch.')
-
-    def extract_package(self, package):
-        if sys.version_info < (3, 5):
-            try:
-                import lzma
-                del lzma
-                try:
-                    shutil.register_unpack_format('xztar', ['.tar.xz', '.txz'], shutil._unpack_tarfile, [], "xz'ed tar-file")
-                except shutil.RegistryError:
-                    pass
-            except ImportError:
-                pass
-        target_dir = os.path.join(self.subdir_root, package.get('directory'))
-        if os.path.isdir(target_dir):
-            return
-        extract_dir = self.subdir_root
-        # Some upstreams ship packages that do not have a leading directory.
-        # Create one for them.
-        try:
-            package.get('lead_directory_missing')
-            os.mkdir(target_dir)
-            extract_dir = target_dir
-        except KeyError:
-            pass
-        shutil.unpack_archive(os.path.join(self.cachedir, package.get('source_filename')), extract_dir)
-        if package.has_patch():
-            shutil.unpack_archive(os.path.join(self.cachedir, package.get('patch_filename')), self.subdir_root)
+    def get_hg(self, p):
+        checkoutdir = os.path.join(self.subdir_root, p.get('directory'))
+        revno = p.get('revision')
+        is_there = os.path.isdir(checkoutdir)
+        if is_there:
+            if revno.lower() == 'tip':
+                # Failure to do pull is not a fatal error,
+                # because otherwise you can't develop without
+                # a working net connection.
+                subprocess.call(['hg', 'pull'], cwd=checkoutdir)
+            else:
+                if subprocess.call(['hg', 'checkout', revno], cwd=checkoutdir) != 0:
+                    subprocess.check_call(['hg', 'pull'], cwd=checkoutdir)
+                    subprocess.check_call(['hg', 'checkout', revno],
+                                          cwd=checkoutdir)
+        else:
+            subprocess.check_call(['hg', 'clone', p.get('url'),
+                                   p.get('directory')], cwd=self.subdir_root)
+            if revno.lower() != 'tip':
+                subprocess.check_call(['hg', 'checkout', revno],
+                                      cwd=checkoutdir)
+    def __init__(self, subdir_root):
+        self.subdir_root = subdir_root
+        self.cachedir = os.path.join(self.subdir_root, 'packagecache')
