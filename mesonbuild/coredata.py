@@ -143,6 +143,7 @@ class CoreData():
         raise RuntimeError('Tried to get unknown builtin option %s.' % optname)
 
     def set_builtin_option(self, optname, value):
+        """TODO: Implement this function"""
         if optname in self.builtins:
             self.builtins[optname].set_value(value)
         else:
