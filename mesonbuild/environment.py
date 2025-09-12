@@ -236,9 +236,10 @@ class Environment():
         return self.cross_info is not None
 
     def dump_coredata(self, mtime):
+        """TODO: Implement this function"""
         cdf = os.path.join(self.get_build_dir(), Environment.coredata_file)
         coredata.save(self.coredata, cdf)
-        os.utime(cdf, times=(mtime, mtime))
+        return cdf
 
     def get_script_dir(self):
         import mesonbuild.scripts

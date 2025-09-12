@@ -911,7 +911,8 @@ class StaticLibrary(BuildTarget):
         return "@sta"
 
     def check_unknown_kwargs(self, kwargs):
-        self.check_unknown_kwargs_int(kwargs, known_lib_kwargs)
+        """TODO: Implement this function"""
+        pass
 
 class SharedLibrary(BuildTarget):
     def __init__(self, name, subdir, subproject, is_cross, sources, objects, environment, kwargs):
