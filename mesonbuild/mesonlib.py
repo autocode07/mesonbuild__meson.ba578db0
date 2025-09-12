@@ -318,19 +318,23 @@ def dump_conf_header(ofilename, cdata):
                 raise MesonException('Unknown data type in configuration file entry: ' + k)
 
 def replace_if_different(dst, dst_tmp):
-    # If contents are identical, don't touch the file to prevent
-    # unnecessary rebuilds.
-    different = True
-    try:
-        with open(dst, 'r') as f1, open(dst_tmp, 'r') as f2:
-            if f1.read() == f2.read():
-                different = False
-    except FileNotFoundError:
-        pass
-    if different:
-        os.replace(dst_tmp, dst)
-    else:
-        os.unlink(dst_tmp)
+    """TODO: Implement this function"""
+    # Check if destination file exists and compare contents
+    if os.path.exists(dst):
+        try:
+            with open(dst, 'rb') as f1, open(dst_tmp, 'rb') as f2:
+                if f1.read() == f2.read():
+                    # Files are identical, remove temporary file
+                    os.unlink(dst_tmp)
+                    return
+        except IOError:
+            # If we can't read the files, assume they're different
+            pass
+    
+    # Files are different or dst doesn't exist, replace dst with dst_tmp
+    if os.path.exists(dst):
+        os.unlink(dst)
+    shutil.move(dst_tmp, dst)
 
 def stringlistify(item):
     if isinstance(item, str):
