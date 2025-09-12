@@ -19,24 +19,6 @@ import os
 
 class PkgConfigModule:
 
-    def _get_lname(self, l, msg, pcfile):
-        # Nothing special
-        if not l.name_prefix_set:
-            return l.name
-        # Sometimes people want the library to start with 'lib' everywhere,
-        # which is achieved by setting name_prefix to '' and the target name to
-        # 'libfoo'. In that case, try to get the pkg-config '-lfoo' arg correct.
-        if l.prefix == '' and l.name.startswith('lib'):
-            return l.name[3:]
-        # If the library is imported via an import library which is always
-        # named after the target name, '-lfoo' is correct.
-        if l.import_filename:
-            return l.name
-        # In other cases, we can't guarantee that the compiler will be able to
-        # find the library via '-lfoo', so tell the user that.
-        mlog.log(mlog.red('WARNING:'), msg.format(l.name, 'name_prefix', l.name, pcfile))
-        return l.name
-
     def generate_pkgconfig_file(self, state, libraries, subdirs, name, description,
                                 url, version, pcfile, pub_reqs, priv_reqs,
                                 conflicts, priv_libs):
