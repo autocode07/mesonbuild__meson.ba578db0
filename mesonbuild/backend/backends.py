@@ -372,7 +372,6 @@ class Backend():
         return commands
 
     def build_target_link_arguments(self, compiler, deps):
-        args = []
         for d in deps:
             if not isinstance(d, (build.StaticLibrary, build.SharedLibrary)):
                 raise RuntimeError('Tried to link with a non-library target "%s".' % d.get_basename())
@@ -385,6 +384,7 @@ class Backend():
             # s2. Gcc handles this case fine but Clang does not for some reason. Thus we need to
             # explictly specify all libraries every time.
             args += self.build_target_link_arguments(compiler, d.get_dependencies())
+        args = []
         return args
 
     def determine_windows_extra_paths(self, target):
