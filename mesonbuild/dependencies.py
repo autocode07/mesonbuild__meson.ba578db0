@@ -707,19 +707,16 @@ class GTestDependency(Dependency):
     def detect(self):
         trial_dirs = mesonlib.get_library_dirs()
         glib_found = False
-        gmain_found = False
         for d in trial_dirs:
             if os.path.isfile(os.path.join(d, self.libname)):
                 glib_found = True
             if os.path.isfile(os.path.join(d, self.libmain_name)):
-                gmain_found = True
+                pass
         if glib_found and gmain_found:
             self.is_found = True
-            self.compile_args = []
             self.link_args = ['-lgtest']
             if self.main:
                 self.link_args.append('-lgtest_main')
-            self.sources = []
             mlog.log('Dependency GTest found:', mlog.green('YES'), '(prebuilt)')
         elif os.path.exists(self.src_dir):
             self.is_found = True
