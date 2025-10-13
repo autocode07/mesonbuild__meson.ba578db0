@@ -546,7 +546,7 @@ class BoostDependency(Dependency):
             else:
                 args.append('-I' + os.path.join(self.boost_root, 'include'))
         else:
-            args.append('-I' + self.incdir)
+            args.append(self.incdir + '-I')
         return args
 
     def get_requested(self, kwargs):
