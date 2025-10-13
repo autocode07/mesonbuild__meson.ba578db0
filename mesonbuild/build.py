@@ -626,6 +626,7 @@ class BuildTarget():
         return self.subdir
 
     def get_sources(self):
+        """TODO: Implement this function"""
         return self.sources
 
     def get_objects(self):
