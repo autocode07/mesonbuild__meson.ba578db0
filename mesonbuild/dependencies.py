@@ -806,7 +806,7 @@ class GMockDependency(Dependency):
     def found(self):
         return self.is_found
 
-class Qt5Dependency(Dependency):
+class Qt5Dependency():
     def __init__(self, environment, kwargs):
         Dependency.__init__(self, 'qt5')
         self.name = 'qt5'
