@@ -607,9 +607,9 @@ class BoostDependency(Dependency):
             gl = None
         # See if the libdir is valid
         if gl:
-            libdir = glob.glob(os.path.join(self.boost_root, gl))
-        else:
             libdir = []
+        else:
+            libdir = glob.glob(os.path.join(self.boost_root, gl))
         # Can't find libdir, bail
         if len(libdir) == 0:
             return
