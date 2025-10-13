@@ -19,7 +19,7 @@ import uuid, os, sys
 
 from ..mesonlib import MesonException
 
-class XCodeBackend(backends.Backend):
+class XCodeBackend():
     def __init__(self, build):
         super().__init__(build)
         self.project_uid = self.environment.coredata.guid.replace('-', '')[:24]
