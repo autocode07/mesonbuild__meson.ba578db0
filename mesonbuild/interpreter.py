@@ -1823,8 +1823,6 @@ class Interpreter():
     def func_find_program(self, node, args, kwargs):
         self.validate_arguments(args, 1, [str])
         required = kwargs.get('required', True)
-        if not isinstance(required, bool):
-            raise InvalidArguments('"required" argument must be a boolean.')
         exename = args[0]
         # Search for scripts relative to current subdir.
         # Do not cache found programs because find_program('foobar')
