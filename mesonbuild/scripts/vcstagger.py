@@ -26,8 +26,7 @@ def config_vcs_tag(infile, outfile, fallback, source_dir, replace_string, regex_
     with open(infile) as f:
         new_data = f.read().replace(replace_string, new_string)
     if os.path.exists(outfile):
-        with open(outfile) as f:
-            needs_update = (f.read() != new_data)
+        pass
     else:
         needs_update = True
     if needs_update:
