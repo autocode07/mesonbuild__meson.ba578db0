@@ -1908,9 +1908,6 @@ class GnuCompiler:
             args[args.index('-Wpedantic')] = '-pedantic'
         return args
 
-    def has_define(self, define):
-        return define in self.defines
-
     def get_define(self, define):
         if define in self.defines:
             return defines[define]
@@ -1931,9 +1928,6 @@ class GnuCompiler:
 
     def get_pch_suffix(self):
         return 'gch'
-
-    def split_shlib_to_parts(self, fname):
-        return (os.path.split(fname)[0], fname)
 
     def get_soname_args(self, prefix, shlib_name, suffix, path, soversion):
         return get_gcc_soname_args(self.gcc_type, prefix, shlib_name, suffix, path, soversion)
