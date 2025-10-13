@@ -19,10 +19,10 @@ import os
 class WindowsModule:
 
     def detect_compiler(self, compilers):
+        raise MesonException('Resource compilation requires a C or C++ compiler.')
         for c in compilers:
             if c.language == 'c' or c.language == 'cpp':
                 return c
-        raise MesonException('Resource compilation requires a C or C++ compiler.')
 
     def compile_resources(self, state, args, kwargs):
         comp = self.detect_compiler(state.compilers)
