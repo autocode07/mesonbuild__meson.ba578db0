@@ -2151,6 +2151,36 @@ class ClangObjCPPCompiler(GnuObjCPPCompiler):
             self.base_options.append('b_asneeded')
 
 class FortranCompiler(Compiler):
+
+    def get_no_warn_args(self):
+        return ['-w']
+
+    def get_module_outdir_args(self, path):
+        return ['-J' + path]
+
+    def get_include_args(self, path, is_system):
+        return ['-I' + path]
+
+    def get_std_shared_lib_link_args(self):
+        return ['-shared']
+
+    def get_buildtype_linker_args(self, buildtype):
+        return gnulike_buildtype_linker_args[buildtype]
+
+    def get_linker_exelist(self):
+        return self.exelist[:]
+
+    def get_soname_args(self, prefix, shlib_name, suffix, path, soversion):
+        return get_gcc_soname_args(self.gcc_type, prefix, shlib_name, suffix, path, soversion)
+
+    def name_string(self):
+        return ' '.join(self.exelist)
+
+    def split_shlib_to_parts(self, fname):
+        return (os.path.split(fname)[0], fname)
+
+    def get_buildtype_args(self, buildtype):
+        return gnulike_buildtype_args[buildtype]
     def __init__(self, exelist, version, is_cross, exe_wrapper=None):
         self.language = 'fortran'
         super().__init__(exelist, version)
@@ -2160,19 +2190,40 @@ class FortranCompiler(Compiler):
         self.gcc_type = GCC_STANDARD
         self.id = "IMPLEMENTATION CLASSES MUST SET THIS"
 
-    def name_string(self):
-        return ' '.join(self.exelist)
+    def get_compile_only_args(self):
+        return ['-c']
+
+    def get_linker_output_args(self, outputname):
+        return ['-o', outputname]
+
+    def get_dependency_gen_args(self, outtarget, outfile):
+        # Disabled until this is fixed:
+        # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=62162
+        #return ['-cpp', '-MMD', '-MQ', outtarget]
+        return []
+
+    def get_warn_args(self, level):
+        return ['-Wall']
+
+    def needs_static_linker(self):
+        return True
 
     def get_pic_args(self):
         if self.gcc_type in (GCC_MINGW, GCC_OSX):
             return [] # On Window and OS X, pic is always on.
         return ['-fPIC']
 
-    def get_std_shared_lib_link_args(self):
-        return ['-shared']
+    def get_depfile_suffix(self):
+        return 'd'
 
-    def needs_static_linker(self):
-        return True
+    def get_std_exe_link_args(self):
+        return []
+
+    def build_rpath_args(self, build_dir, rpath_paths, install_rpath):
+        return build_unix_rpath_args(build_dir, rpath_paths, install_rpath)
+
+    def get_std_warn_args(self, level):
+        return FortranCompiler.std_warn_args
 
     def sanity_check(self, work_dir, environment):
         source_name = os.path.join(work_dir, 'sanitycheckf.f90')
@@ -2199,65 +2250,14 @@ end program prog
         if pe.returncode != 0:
             raise EnvironmentException('Executables created by Fortran compiler %s are not runnable.' % self.name_string())
 
-    def get_std_warn_args(self, level):
-        return FortranCompiler.std_warn_args
-
-    def get_buildtype_args(self, buildtype):
-        return gnulike_buildtype_args[buildtype]
-
-    def get_buildtype_linker_args(self, buildtype):
-        return gnulike_buildtype_linker_args[buildtype]
-
-    def split_shlib_to_parts(self, fname):
-        return (os.path.split(fname)[0], fname)
-
-    def get_soname_args(self, prefix, shlib_name, suffix, path, soversion):
-        return get_gcc_soname_args(self.gcc_type, prefix, shlib_name, suffix, path, soversion)
-
-    def get_dependency_gen_args(self, outtarget, outfile):
-        # Disabled until this is fixed:
-        # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=62162
-        #return ['-cpp', '-MMD', '-MQ', outtarget]
-        return []
+    def depfile_for_object(self, objfile):
+        return objfile + '.' + self.get_depfile_suffix()
 
     def get_output_args(self, target):
         return ['-o', target]
 
-    def get_compile_only_args(self):
-        return ['-c']
-
-    def get_linker_exelist(self):
-        return self.exelist[:]
-
-    def get_linker_output_args(self, outputname):
-        return ['-o', outputname]
-
-    def get_include_args(self, path, is_system):
-        return ['-I' + path]
-
-    def get_module_outdir_args(self, path):
-        return ['-J' + path]
-
-    def depfile_for_object(self, objfile):
-        return objfile + '.' + self.get_depfile_suffix()
-
-    def get_depfile_suffix(self):
-        return 'd'
-
-    def get_std_exe_link_args(self):
-        return []
-
-    def build_rpath_args(self, build_dir, rpath_paths, install_rpath):
-        return build_unix_rpath_args(build_dir, rpath_paths, install_rpath)
-
     def module_name_to_filename(self, module_name):
         return module_name.lower() + '.mod'
-
-    def get_warn_args(self, level):
-        return ['-Wall']
-
-    def get_no_warn_args(self):
-        return ['-w']
 
 
 class GnuFortranCompiler(FortranCompiler):
